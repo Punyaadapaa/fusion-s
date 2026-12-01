@@ -16,6 +16,9 @@ export class StorageHandler {
 
       // Check if we already have host permissions for this origin
       const hasHostPermission = permissions.origins.some((origin) => {
+        if (origin === "<all_urls>" || origin === "*://*/*" || origin === "https://*/*" || origin === "http://*/*") {
+          return true;
+        }
         try {
           const permUrl = new URL(origin);
           return permUrl.origin === url.origin;
