@@ -33,7 +33,7 @@ Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
 
 ### Install (Prebuilt)
 
-1. Download latest release from [Releases](https://github.com/workplus/fusion-s/releases)
+1. Download latest release from [Releases](https://github.com/Punyaadapaa/fusion-s/releases)
 2. Extract ZIP
 3. Load unpacked in browser:
    - **Chrome/Edge**: `chrome://extensions/` → **Developer mode** → **Load unpacked**

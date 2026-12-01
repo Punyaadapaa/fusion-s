@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Session Switcher Fusion-s",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "Session management extension with theme customizer and keyboard shortcuts - fusion of fanesz/session-switcher + kuronekony4n/session-switcher2",
 
-"permissions": ["storage", "tabs", "cookies", "activeTab", "scripting", "alarms"],
+  "permissions": ["storage", "tabs", "cookies", "activeTab", "scripting", "alarms"],
   "optional_host_permissions": ["<all_urls>"],
   "commands": {
     "save-session": {

@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run linter
+        run: bun run lint:check
+
+      - name: Run tests
+        run: bun run test
+
+      - name: Build and package Chrome
+        run: |
+          bun run build:chrome
+          cd dist
+          zip -r "../fusion-s-chrome-${GITHUB_REF_NAME}.zip" .
+          cd ..
+
+      - name: Build and package Firefox
+        run: |
+          bun run build:firefox
+          cd dist
+          zip -r "../fusion-s-firefox-${GITHUB_REF_NAME}.zip" .
+          cd ..
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            fusion-s-chrome-*.zip
+            fusion-s-firefox-*.zip
