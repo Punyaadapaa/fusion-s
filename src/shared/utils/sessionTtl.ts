@@ -5,6 +5,8 @@ export const DEFAULT_TTL_SETTINGS: SessionTTL = {
   enabled: false,
 };
 
+export const TTL_CLEANUP_ALARM = "ttlCleanup";
+
 /**
  * TTL is stored in seconds, timestamps in milliseconds.
  */

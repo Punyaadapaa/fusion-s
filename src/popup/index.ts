@@ -1,3 +1,4 @@
+import { nextSessionIndex } from "@popup/utils/sessionNavigation";
 import { getDomainFromUrl } from "@shared/utils/domain";
 import { handleError } from "@shared/utils/errorHandling";
 import { LoadingManager } from "./components/loadingManager";
@@ -252,6 +253,9 @@ class PopupController {
     this.sessionList = new SessionList(getElementByIdSafe("sessionsList"));
     this.setupSessionListHandlers();
     this.setupEventListeners();
+    this.keyboardShortcuts.registerGlobalShortcuts((action) => {
+      this.handleKeyboardShortcut(action);
+    });
   }
 
   async initialize(): Promise<void> {
@@ -264,10 +268,6 @@ class PopupController {
       this.currentSiteElement.textContent = state.currentDomain;
       this.updateSessionCount(state.sessions.filter((s) => s.domain === state.currentDomain).length);
       this.renderSessionsList();
-
-      this.keyboardShortcuts.registerGlobalShortcuts((action) => {
-        this.handleKeyboardShortcut(action);
-      });
     } catch (error) {
       this.showError(handleError(error, "PopupController.initialize"));
     }
@@ -424,14 +424,11 @@ class PopupController {
       .filter((s) => s.domain === state.currentDomain)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-    if (domainSessions.length === 0) return;
-
     const activeId = state.activeSessions[state.currentDomain];
     const activeIndex = domainSessions.findIndex((s) => s.id === activeId);
-    const nextIndex =
-      direction === "next"
-        ? (activeIndex + 1) % domainSessions.length
-        : (activeIndex - 1 + domainSessions.length) % domainSessions.length;
+    const nextIndex = nextSessionIndex(activeIndex, domainSessions.length, direction);
+
+    if (nextIndex === -1) return;
 
     await this.handleSessionSwitch(domainSessions[nextIndex].id);
   }
@@ -643,23 +640,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   let currentDomain = state.currentDomain;
 
   const tabActivatedListener = async (activeInfo: { tabId: number }) => {
-    const tab = await chrome.tabs.get(activeInfo.tabId);
-    if (tab.url) {
-      const newDomain = getDomainFromUrl(tab.url);
-      if (newDomain !== currentDomain) {
-        currentDomain = newDomain;
-        await controller.initialize();
+    try {
+      const tab = await chrome.tabs.get(activeInfo.tabId);
+      if (tab.url) {
+        const newDomain = getDomainFromUrl(tab.url);
+        if (newDomain !== currentDomain) {
+          currentDomain = newDomain;
+          await controller.initialize();
+        }
       }
+    } catch (error) {
+      console.warn("Could not refresh popup for activated tab:", error);
     }
   };
 
   const tabUpdatedListener = async (_: number, changeInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
-    if (changeInfo.status === "complete" && tab.url) {
-      const newDomain = getDomainFromUrl(tab.url);
-      if (newDomain !== currentDomain) {
-        currentDomain = newDomain;
-        await controller.initialize();
+    try {
+      if (changeInfo.status === "complete" && tab.url) {
+        const newDomain = getDomainFromUrl(tab.url);
+        if (newDomain !== currentDomain) {
+          currentDomain = newDomain;
+          await controller.initialize();
+        }
       }
+    } catch (error) {
+      console.warn("Could not refresh popup for updated tab:", error);
     }
   };
 

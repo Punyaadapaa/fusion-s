@@ -99,14 +99,14 @@ export class Debouncer {
     this.timeouts.set(
       key,
       setTimeout(() => {
-        void this.run(key);
+        void this.runPending(key);
       }, delay)
     );
 
     return entry.promise as Promise<T>;
   }
 
-  private async run(key: string): Promise<void> {
+  private async runPending(key: string): Promise<void> {
     const timeoutId = this.timeouts.get(key);
     if (timeoutId) {
       clearTimeout(timeoutId);
@@ -135,7 +135,7 @@ export class Debouncer {
     const keys = Array.from(this.pending.keys());
     this.timeouts.forEach((timeoutId) => clearTimeout(timeoutId));
     this.timeouts.clear();
-    return keys.map((key) => this.run(key));
+    return keys.map((key) => this.runPending(key));
   }
 
   cancel(key: string): void {

@@ -1,3 +1,4 @@
+import { SessionData } from "@shared/types";
 import { z } from "zod";
 
 const cookieSchema = z.object({
@@ -22,7 +23,7 @@ const cookieSchema = z.object({
     .optional(),
 });
 
-const sessionDataSchema = z.object({
+const sessionDataSchema: z.ZodType<SessionData> = z.object({
   id: z.string(),
   name: z.string().min(1).max(100),
   domain: z.string().min(1),

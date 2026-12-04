@@ -1,14 +1,14 @@
 import { ChromeApiService } from "@popup/services/chromeApi.service";
 import { SessionData, SessionTTL } from "@shared/types";
 import { handleError } from "@shared/utils/errorHandling";
-import { DEFAULT_TTL_SETTINGS, shouldKeepSession } from "@shared/utils/sessionTtl";
+import { DEFAULT_TTL_SETTINGS, TTL_CLEANUP_ALARM, shouldKeepSession } from "@shared/utils/sessionTtl";
 
 export class TTLCleanupService {
   private chromeApi = new ChromeApiService();
   private cleanupInterval = 60 * 60 * 1000; // 1 hour in milliseconds
 
   async initialize(): Promise<void> {
-    chrome.alarms.create("ttlCleanup", {
+    chrome.alarms.create(TTL_CLEANUP_ALARM, {
       periodInMinutes: this.cleanupInterval / (60 * 1000),
     });
 
