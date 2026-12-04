@@ -58,4 +58,11 @@ describe("safeValidateImportData", () => {
       expect(result.error).toContain("sessions.0.name");
     }
   });
+
+  test("rejects files without the expected top-level metadata", () => {
+    const file = exportedFile() as Record<string, unknown>;
+    delete file.version;
+
+    expect(safeValidateImportData(file).success).toBe(false);
+  });
 });

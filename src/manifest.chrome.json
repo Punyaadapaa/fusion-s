@@ -31,11 +31,5 @@
 
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'"
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "session-switcher-fusion-s@punyaadapaa",
-      "strict_min_version": "109.0"
-    }
   }
 }

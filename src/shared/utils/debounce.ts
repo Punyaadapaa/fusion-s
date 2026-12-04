@@ -137,25 +137,4 @@ export class Debouncer {
     this.timeouts.clear();
     return keys.map((key) => this.runPending(key));
   }
-
-  cancel(key: string): void {
-    const existing = this.timeouts.get(key);
-    if (existing) {
-      clearTimeout(existing);
-      this.timeouts.delete(key);
-    }
-    this.latestFns.delete(key);
-
-    const entry = this.pending.get(key);
-    this.pending.delete(key);
-    entry?.resolve(undefined);
-  }
-
-  cancelAll(): void {
-    this.timeouts.forEach((timeoutId) => clearTimeout(timeoutId));
-    this.timeouts.clear();
-    this.latestFns.clear();
-    this.pending.forEach((entry) => entry.resolve(undefined));
-    this.pending.clear();
-  }
 }

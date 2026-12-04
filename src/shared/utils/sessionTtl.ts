@@ -16,7 +16,7 @@ export function shouldKeepSession(
   ttlSettings: SessionTTL,
   nowMs: number = Date.now()
 ): boolean {
-  if (!ttlSettings.enabled || !session.ttl) {
+  if (!ttlSettings.enabled || session.ttl === undefined || session.ttl === null) {
     return true;
   }
 

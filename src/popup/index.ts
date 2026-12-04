@@ -1,6 +1,7 @@
 import { nextSessionIndex } from "@popup/utils/sessionNavigation";
 import { getDomainFromUrl } from "@shared/utils/domain";
 import { handleError } from "@shared/utils/errorHandling";
+import { safeValidateImportData } from "@shared/utils/importValidation";
 import { LoadingManager } from "./components/loadingManager";
 import { ModalManager } from "./components/modalManager";
 import { SessionList } from "./components/sessionList";
@@ -607,9 +608,10 @@ class PopupController {
     try {
       const text = await file.text();
       const data = JSON.parse(text);
+      const validation = safeValidateImportData(data);
 
-      if (!data.sessions || !Array.isArray(data.sessions)) {
-        throw new Error("Invalid file format: missing sessions array");
+      if (!validation.success) {
+        throw new Error(`Invalid file format: ${validation.error}`);
       }
 
       const mode =
@@ -618,7 +620,7 @@ class PopupController {
           | "replace") || "merge";
 
       await this.loadingManager.withLoading(async () => {
-        await this.popupService.importSessions(data.sessions, mode);
+        await this.popupService.importSessions(validation.data.sessions, mode);
       });
 
       this.closeImportModalFn();

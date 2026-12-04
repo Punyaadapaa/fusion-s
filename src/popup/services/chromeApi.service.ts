@@ -17,6 +17,8 @@ export class ChromeApiService {
             success: false,
             error: chrome.runtime.lastError.message,
           });
+        } else if (!response) {
+          resolve({ success: false, error: "No response from background" });
         } else {
           resolve(response);
         }

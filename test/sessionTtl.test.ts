@@ -38,4 +38,8 @@ describe("shouldKeepSession", () => {
   test("never drops the session that is currently active", () => {
     expect(shouldKeepSession(session({ ttl: 60, createdAt: now - 61_000 }), new Set(["s1"]), enabled, now)).toBe(true);
   });
+
+  test("treats a zero TTL as expired instead of immortal", () => {
+    expect(shouldKeepSession(session({ ttl: 0 }), new Set(), enabled, now)).toBe(false);
+  });
 });

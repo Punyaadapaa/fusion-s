@@ -2,7 +2,7 @@
 
 <p align="center"><b>Session management extension with theme customizer and keyboard shortcuts</b><br>
 Fusion of <a href="https://github.com/fanesz/session-switcher">fanesz/session-switcher</a> and <a href="https://github.com/kuronekony4n/session-switcher2">kuronekony4n/session-switcher2</a><br>
-Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
+Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge + Firefox</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/manifest_v3-ready-4285F4?logo=google-chrome" alt="Manifest V3">
@@ -11,7 +11,7 @@ Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
   <img src="https://img.shields.io/badge/Keyboard_Shortcuts-4_in_popup-E2862A" alt="Keyboard Shortcuts">
   <img src="https://img.shields.io/badge/Theme_Customizer-Light_Dark-2563EB" alt="Theme Customizer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
-  <a href="https://github.com/workplus/fusion-s/issues"><img src="https://img.shields.io/badge/Welcome-Issues-38A169" alt="Issues welcome"></a>
+  <a href="https://github.com/Punyaadapaa/fusion-s/issues"><img src="https://img.shields.io/badge/Welcome-Issues-38A169" alt="Issues welcome"></a>
 </p>
 
 ---
@@ -39,6 +39,7 @@ Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
    - **Chrome/Edge**: `chrome://extensions/` → **Developer mode** → **Load unpacked**
    - **Brave**: `brave://extensions/` → **Developer mode** → **Load unpacked**
    - **Firefox**: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on**
+4. On the first Save/Switch, allow site access when the browser asks. The extension requests it then, not at install.
 
 ### Build from Source
 
@@ -134,23 +135,14 @@ All security fixes implemented with **zero UX impact**:
 ```text
 dist/
 ├── background/
-│   ├── index.js          # Service worker
-│   ├── handlers/         # Session, Cookie, Storage logic
-│   └── services/         # Message handling, storage data extraction
+│   └── index.js          # Bundled service worker
 ├── popup/
 │   ├── index.html
-│   ├── index.js          # Popup controller, Theme/Shortcuts managers
-│   ├── services/         # Popup service (debounced, validated)
-│   ├── components/       # ModalManager, LoadingManager, SessionList
-│   ├── style.css         # Monochrome design system
-│   └── utils/            # DOM helpers, domain parsing
-├── shared/
-│   ├── constants/        # Messages, storage keys, permissions
-│   ├── types/            # TypeScript interfaces
-│   └── utils/            # Error handling, ID generation, validation, debounce, import validation
+│   ├── index.js          # Bundled popup controller
+│   └── style.css
 ├── assets/
 │   └── icons/            # 16, 32, 48, 128px PNGs
-└── manifest.chrome.json  # Manifest V3 + CSP
+└── manifest.json         # Generated from manifest.chrome.json or manifest.firefox.json
 ```
 
 ---
@@ -158,10 +150,11 @@ dist/
 ## 🧪 Testing
 
 ```bash
-# Run all tests (Jest)
+# Run all tests
 bun run test
 
-# Lint + format check
+# Typecheck, lint, format
+bun run typecheck
 bun run lint:check
 bun run format:check
 
@@ -172,22 +165,21 @@ bun run format
 
 ### Test Coverage
 
-- **PopupService** — save, switch, import, export, reorder, migrate, delete, rename
-- **MessageService** — sender validation, permission checking
-- **SessionHandler** — tab validation, cookie/storage extraction/injection
-- **Utilities** — debounce, domain parsing, import validation
+- **PopupService** — save, switch, import, reorder, TTL, load failures
+- **Cookie/Storage handlers** — Google cookie scope, read-failure paths
+- **Utilities** — debounce, import validation, session navigation, TTL, name and ID generation
 
 ---
 
 ## 📱 Browser Support
 
-| Browser | Status     | Notes                                     |
-| ------- | ---------- | ----------------------------------------- |
-| Chrome  | ✅ Full    | Manifest V3, CSP enforced                 |
-| Brave   | ✅ Full    | Chrome Web Store compatible               |
-| Edge    | ✅ Full    | Same as Chrome                            |
-| Firefox | ⚠️ Partial | Requires `web-ext` build, CSP unsupported |
-| Safari  | ❌ No      | Manifest V3 unsupported                   |
+| Browser | Status     | Notes                                                           |
+| ------- | ---------- | --------------------------------------------------------------- |
+| Chrome  | ✅ Full    | Manifest V3, CSP enforced                                       |
+| Brave   | ✅ Full    | Use the Chrome build                                            |
+| Edge    | ✅ Full    | Same as Chrome                                                  |
+| Firefox | ⚠️ Partial | Manifest V3 build; not fully verified in a real Firefox profile |
+| Safari  | ❌ No      | Manifest V3 unsupported                                         |
 
 ---
 
