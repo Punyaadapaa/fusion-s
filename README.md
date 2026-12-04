@@ -8,7 +8,7 @@ Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
   <img src="https://img.shields.io/badge/manifest_v3-ready-4285F4?logo=google-chrome" alt="Manifest V3">
   <img src="https://img.shields.io/badge/TypeScript-100%25-3178C6?logo=typescript" alt="TypeScript 100%">
   <img src="https://img.shields.io/badge/Vanilla_CSS-0%25_JS_frameworks-1572B6?logo=css3" alt="Vanilla CSS">
-  <img src="https://img.shields.io/badge/Keyboard_Shortcuts-4_Global-E2862A" alt="Keyboard Shortcuts">
+  <img src="https://img.shields.io/badge/Keyboard_Shortcuts-4_in_popup-E2862A" alt="Keyboard Shortcuts">
   <img src="https://img.shields.io/badge/Theme_Customizer-Light_Dark-2563EB" alt="Theme Customizer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
   <a href="https://github.com/workplus/fusion-s/issues"><img src="https://img.shields.io/badge/Welcome-Issues-38A169" alt="Issues welcome"></a>
@@ -20,7 +20,7 @@ Vanilla TypeScript + CSS • Manifest V3 • Chrome/Brave/Edge compatible</p>
 
 **fusion-s** is a lightweight browser extension for managing multiple login sessions. Built with **vanilla TypeScript** and **pure CSS** (no React, no Tailwind), it offers:
 
-- **4 Global Keyboard Shortcuts** — Save, New, Next, Previous (configurable in manifest)
+- **4 Keyboard Shortcuts** — Save, New, Next, Previous (active while the popup is open)
 - **Monochrome Theme System** — Light/Dark with CSS variables, 4px grid
 - **Theme Customizer** — Persisted preferences, real-time preview
 - **Export/Import Sessions** — JSON format with merge/replace modes, schema validation
@@ -78,9 +78,9 @@ bun run build:chrome
 - **Switch Sessions** — Instantly restore cookies + storage, then reload tab
 - **New Session** — Clears current domain's cookies + storage (fresh start)
 - **Multi-Domain** — Each website gets independent session storage
-- **Persistent** — Data stored in `chrome.storage.local` (encrypted at rest in Phase 2)
+- **Persistent** — Data stored in `chrome.storage.local` (plaintext today; encryption is not wired yet)
 
-### Keyboard Shortcuts (Global)
+### Keyboard Shortcuts (Popup)
 
 | Action           | Default Shortcut | macOS       |
 | ---------------- | ---------------- | ----------- |
@@ -89,7 +89,7 @@ bun run build:chrome
 | Next Session     | `Ctrl+Shift+→`   | `⌘+Shift+→` |
 | Previous Session | `Ctrl+Shift+←`   | `⌘+Shift+←` |
 
-> Shortcuts work anywhere — only disabled when focus is in a text field.
+> Shortcuts work while the popup is open, and are disabled when focus is in a text field.
 
 ### Theme Customizer
 
