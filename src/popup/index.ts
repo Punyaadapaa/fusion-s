@@ -201,6 +201,8 @@ class PopupController {
   private themeMenuItem: HTMLButtonElement;
   private shortcutsMenuItem: HTMLButtonElement;
   private helpMenuItem: HTMLButtonElement;
+  private exportMenuItem: HTMLButtonElement;
+  private importMenuItem: HTMLButtonElement;
 
   // Modal elements
   private themeModal: HTMLElement;
@@ -613,7 +615,10 @@ class PopupController {
         throw new Error("Invalid file format: missing sessions array");
       }
 
-      const mode = (document.querySelector('input[name="importMode"]:checked') as HTMLInputElement)?.value || "merge";
+      const mode =
+        ((document.querySelector('input[name="importMode"]:checked') as HTMLInputElement)?.value as
+          | "merge"
+          | "replace") || "merge";
 
       await this.loadingManager.withLoading(async () => {
         await this.popupService.importSessions(data.sessions, mode);

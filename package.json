@@ -2,7 +2,7 @@
   "name": "session-switcher",
   "version": "1.4.1",
   "author": "Fanesz",
-  "main": "dist/background.js",
+  "main": "dist/background/index.js",
   "devDependencies": {
     "@jest/globals": "^30.2.0",
     "@types/bun": "latest",
@@ -46,6 +46,7 @@
     "dev:chrome": "bun run build:chrome && web-ext run --source-dir=dist",
     "clean": "bun build/clean-dist.ts",
     "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "prepare": "husky"
   },
   "type": "module",

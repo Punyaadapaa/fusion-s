@@ -15,7 +15,7 @@ export class StorageHandler {
       const permissions = await chrome.permissions.getAll();
 
       // Check if we already have host permissions for this origin
-      const hasHostPermission = permissions.origins.some((origin) => {
+      const hasHostPermission = (permissions.origins || []).some((origin) => {
         if (origin === "<all_urls>" || origin === "*://*/*" || origin === "https://*/*" || origin === "http://*/*") {
           return true;
         }

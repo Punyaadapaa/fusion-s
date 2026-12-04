@@ -9,7 +9,7 @@ import {
   decryptSessionData,
   defaultEncryptionSettings,
 } from "@shared/utils/crypto";
-import { ExtensionError } from "@shared/utils/errorHandling";
+import { ExtensionError, handleError } from "@shared/utils/errorHandling";
 
 export class CryptoService {
   private chromeApi = new ChromeApiService();
@@ -67,7 +67,7 @@ export class CryptoService {
 
     if (!this.encryptionSettings.enabled) {
       // If encryption is disabled, return the session data as-is
-      return sessionData as EncryptedSessionData;
+      return sessionData as unknown as EncryptedSessionData;
     }
 
     const { encryptedData, iv } = await encryptSessionData(sessionData, this.derivedKey);
@@ -93,7 +93,7 @@ export class CryptoService {
 
     if (!this.encryptionSettings.enabled) {
       // If encryption is disabled, return the session data as-is
-      return encryptedSession as SessionData;
+      return encryptedSession as unknown as SessionData;
     }
 
     const decrypted = await decryptSessionData(encryptedSession.encryptedData, encryptedSession.iv, this.derivedKey);
