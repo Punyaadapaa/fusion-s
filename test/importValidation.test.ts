@@ -13,6 +13,7 @@ function exportedFile() {
         createdAt: Date.now(),
         lastUsed: Date.now(),
         order: 0,
+        ttl: 120,
         cookies: [
           {
             name: "SID",
@@ -22,6 +23,7 @@ function exportedFile() {
             secure: true,
             httpOnly: true,
             sameSite: "unspecified",
+            partitionKey: { topLevelSite: "https://example.com", hasCrossSiteAncestor: false },
           },
         ],
         localStorage: {},
@@ -33,7 +35,16 @@ function exportedFile() {
 
 describe("safeValidateImportData", () => {
   test("accepts a file exported by the extension", () => {
-    expect(safeValidateImportData(exportedFile())).toMatchObject({ success: true });
+    const result = safeValidateImportData(exportedFile());
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.sessions[0].ttl).toBe(120);
+      expect(result.data.sessions[0].cookies[0].partitionKey).toEqual({
+        topLevelSite: "https://example.com",
+        hasCrossSiteAncestor: false,
+      });
+    }
   });
 
   test("reports a readable error instead of throwing on invalid data", () => {

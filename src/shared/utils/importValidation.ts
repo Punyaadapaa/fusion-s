@@ -14,6 +14,12 @@ const cookieSchema = z.object({
   storeId: z.string().default("0"),
   hostOnly: z.boolean().default(false),
   session: z.boolean().default(false),
+  partitionKey: z
+    .object({
+      topLevelSite: z.string().optional(),
+      hasCrossSiteAncestor: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 const sessionDataSchema = z.object({
@@ -23,6 +29,7 @@ const sessionDataSchema = z.object({
   createdAt: z.number().int().positive(),
   lastUsed: z.number().int().positive(),
   order: z.number().int().nonnegative(),
+  ttl: z.number().optional(),
   cookies: z.array(cookieSchema),
   localStorage: z.record(z.string(), z.string()),
   sessionStorage: z.record(z.string(), z.string()),
