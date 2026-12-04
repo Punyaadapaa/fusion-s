@@ -1,5 +1,11 @@
-import { getCookieScope, isGoogleHost, shouldManageCookie } from "@background/handlers/cookie.handler";
-import { describe, expect, test } from "@jest/globals";
+import { CookieHandler, getCookieScope, isGoogleHost, shouldManageCookie } from "@background/handlers/cookie.handler";
+import { afterEach, describe, expect, test } from "@jest/globals";
+
+const originalChrome = (globalThis as { chrome?: unknown }).chrome;
+
+afterEach(() => {
+  (globalThis as { chrome?: unknown }).chrome = originalChrome;
+});
 
 describe("isGoogleHost", () => {
   test("matches bare and subdomain Google hosts", () => {
@@ -49,5 +55,19 @@ describe("shouldManageCookie", () => {
     expect(shouldManageCookie("sub.example.com", "example.com")).toBe(true);
     expect(shouldManageCookie("example.com", "sub.example.com")).toBe(true);
     expect(shouldManageCookie("other.com", "example.com")).toBe(false);
+  });
+});
+
+describe("CookieHandler.getCookiesForDomain", () => {
+  test("throws instead of returning no cookies when the cookie store cannot be read", async () => {
+    (globalThis as { chrome?: unknown }).chrome = {
+      cookies: {
+        getAllCookieStores: async () => {
+          throw new Error("permission denied");
+        },
+      },
+    };
+
+    await expect(new CookieHandler().getCookiesForDomain("example.com")).rejects.toThrow("permission denied");
   });
 });

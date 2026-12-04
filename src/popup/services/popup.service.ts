@@ -9,6 +9,7 @@ import {
   SessionTTL,
   EncryptionSettings,
 } from "@shared/types";
+import { defaultEncryptionSettings } from "@shared/utils/crypto";
 import { Debouncer } from "@shared/utils/debounce";
 import { getDomainFromUrl } from "@shared/utils/domain";
 import { ExtensionError, handleError } from "@shared/utils/errorHandling";
@@ -28,8 +29,8 @@ export class PopupService {
     activeSessions: {},
     currentRenameSessionId: "",
     currentDeleteSessionId: "",
-    ttlSettings: { defaultTTL: 7 * 24 * 60 * 60, enabled: false },
-    encryptionSettings: { enabled: false, keyDerivationIterations: 100000 },
+    ttlSettings: { ...DEFAULT_TTL_SETTINGS },
+    encryptionSettings: { ...defaultEncryptionSettings },
   };
 
   async initialize(): Promise<PopupState> {
@@ -227,26 +228,18 @@ export class PopupService {
       this.state.activeSessions = result[STORAGE_KEYS.ACTIVE_SESSIONS] || {};
 
       // Load TTL settings
-      this.state.ttlSettings = result[STORAGE_KEYS.TTL_SETTINGS] || DEFAULT_TTL_SETTINGS;
+      this.state.ttlSettings = result[STORAGE_KEYS.TTL_SETTINGS] || { ...DEFAULT_TTL_SETTINGS };
 
       // Load encryption settings
-      const defaultEncryption: EncryptionSettings = {
-        enabled: false,
-        keyDerivationIterations: 100000,
-      };
-      this.state.encryptionSettings = result[STORAGE_KEYS.ENCRYPTION_SETTINGS] || defaultEncryption;
+      this.state.encryptionSettings = result[STORAGE_KEYS.ENCRYPTION_SETTINGS] || { ...defaultEncryptionSettings };
 
       const migrationNeeded = await this.migrateLegacySessions();
       if (migrationNeeded) {
         await this.saveStorageData();
       }
     } catch (error) {
-      console.error("Error loading storage data:", error);
-      this.state.sessions = [];
-      this.state.activeSessions = {};
-      // Set default settings
-      this.state.ttlSettings = { defaultTTL: 7 * 24 * 60 * 60, enabled: false };
-      this.state.encryptionSettings = { enabled: false, keyDerivationIterations: 100000 };
+      // Do not reset to an empty list: the next save would overwrite real sessions.
+      throw new ExtensionError(handleError(error, "PopupService.loadStorageData"));
     }
   }
 

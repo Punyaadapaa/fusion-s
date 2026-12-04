@@ -37,6 +37,16 @@ describe("PopupService", () => {
     jest.restoreAllMocks();
   });
 
+  describe("initialize", () => {
+    test("fails instead of showing an empty list when storage cannot be read", async () => {
+      mockChromeApi.getStorageData.mockRejectedValue(new Error("storage unavailable"));
+
+      const service = new PopupService();
+
+      await expect(service.initialize()).rejects.toThrow("storage unavailable");
+    });
+  });
+
   describe("saveCurrentSession", () => {
     test("should throw error when getCurrentSession fails", async () => {
       mockChromeApi.sendMessage.mockResolvedValue({ success: false, error: "Failed to get session" });
