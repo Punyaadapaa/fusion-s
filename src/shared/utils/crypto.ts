@@ -1,4 +1,5 @@
 import { EncryptionSettings } from "@shared/types/crypto.types";
+import { SessionData } from "@shared/types/session.types";
 
 // Key derivation constants
 const KEY_DERIVATION_ALGORITHM = "PBKDF2";

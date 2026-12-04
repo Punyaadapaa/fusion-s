@@ -1,4 +1,5 @@
 import { STORAGE_KEYS } from "@shared/constants/storageKeys";
+import { TTL_CLEANUP_ALARM } from "@shared/utils/sessionTtl";
 import { CryptoService } from "./services/crypto.service";
 import { MessageService } from "./services/message.service";
 import { TTLCleanupService } from "./services/ttlCleanup.service";
@@ -12,6 +13,13 @@ chrome.runtime.onStartup.addListener(async () => {
   console.log("Session Switcher extension started");
   await ttlCleanupService.initialize();
   await cryptoService.initialize();
+});
+
+// Register at module scope so the listener exists whenever the service worker wakes.
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === TTL_CLEANUP_ALARM) {
+    void ttlCleanupService.cleanupExpiredSessions();
+  }
 });
 
 // Extension install/update

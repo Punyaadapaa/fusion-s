@@ -15,7 +15,7 @@ export class StorageHandler {
       const permissions = await chrome.permissions.getAll();
 
       // Check if we already have host permissions for this origin
-      const hasHostPermission = permissions.origins.some((origin) => {
+      const hasHostPermission = (permissions.origins || []).some((origin) => {
         if (origin === "<all_urls>" || origin === "*://*/*" || origin === "https://*/*" || origin === "http://*/*") {
           return true;
         }
@@ -49,8 +49,8 @@ export class StorageHandler {
 
       return results?.[0]?.result || { localStorage: {}, sessionStorage: {} };
     } catch (error) {
-      console.error("Error getting storage data:", error);
-      return { localStorage: {}, sessionStorage: {} };
+      // Saving an empty session here would silently destroy the user's storage on restore.
+      throw new ExtensionError(`Failed to read page storage: ${error}`);
     }
   }
 

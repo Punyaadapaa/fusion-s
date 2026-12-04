@@ -1,4 +1,5 @@
-import { ActiveSessions, SessionData } from "./session.types";
+import { EncryptionSettings } from "./crypto.types";
+import { ActiveSessions, SessionData, SessionTTL } from "./session.types";
 
 export interface PopupState {
   currentDomain: string;
@@ -7,6 +8,8 @@ export interface PopupState {
   activeSessions: ActiveSessions;
   currentRenameSessionId: string;
   currentDeleteSessionId: string;
+  ttlSettings: SessionTTL;
+  encryptionSettings: EncryptionSettings;
 }
 
 export interface PopupElements {

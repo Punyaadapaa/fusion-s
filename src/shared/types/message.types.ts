@@ -1,4 +1,5 @@
-import { SessionData, SessionTTL, EncryptionSettings } from "./session.types";
+import { EncryptionSettings } from "./crypto.types";
+import { SessionData, SessionTTL } from "./session.types";
 
 export interface BaseMessage {
   action: string;
@@ -45,7 +46,15 @@ export interface GetEncryptionSettingsMessage extends BaseMessage {
   action: "getEncryptionSettings";
 }
 
-export type MessageType = GetCurrentSessionMessage | SwitchSessionMessage | ClearSessionMessage | SetTTLSettingsMessage | UnlockEncryptionMessage | LockEncryptionMessage | SetEncryptionSettingsMessage | GetEncryptionSettingsMessage;
+export type MessageType =
+  | GetCurrentSessionMessage
+  | SwitchSessionMessage
+  | ClearSessionMessage
+  | SetTTLSettingsMessage
+  | UnlockEncryptionMessage
+  | LockEncryptionMessage
+  | SetEncryptionSettingsMessage
+  | GetEncryptionSettingsMessage;
 
 export interface MessageResponse<T = undefined> {
   success: boolean;

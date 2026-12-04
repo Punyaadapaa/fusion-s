@@ -8,11 +8,19 @@ const cookieSchema = z.object({
   path: z.string(),
   secure: z.boolean(),
   httpOnly: z.boolean(),
-  sameSite: z.enum(["strict", "lax", "none", "no_restriction"]),
+  sameSite: z
+    .enum(["strict", "lax", "none", "no_restriction", "unspecified"])
+    .transform((value): chrome.cookies.SameSiteStatus => (value === "none" ? "no_restriction" : value)),
   expirationDate: z.number().optional(),
-  storeId: z.string().optional(),
-  hostOnly: z.boolean().optional(),
-  session: z.boolean().optional(),
+  storeId: z.string().default("0"),
+  hostOnly: z.boolean().default(false),
+  session: z.boolean().default(false),
+  partitionKey: z
+    .object({
+      topLevelSite: z.string().optional(),
+      hasCrossSiteAncestor: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 const sessionDataSchema: z.ZodType<SessionData> = z.object({
@@ -22,9 +30,10 @@ const sessionDataSchema: z.ZodType<SessionData> = z.object({
   createdAt: z.number().int().positive(),
   lastUsed: z.number().int().positive(),
   order: z.number().int().nonnegative(),
+  ttl: z.number().optional(),
   cookies: z.array(cookieSchema),
-  localStorage: z.record(z.string()),
-  sessionStorage: z.record(z.string()),
+  localStorage: z.record(z.string(), z.string()),
+  sessionStorage: z.record(z.string(), z.string()),
 });
 
 export const importSchema = z.object({
@@ -46,5 +55,5 @@ export function safeValidateImportData(
   if (result.success) {
     return { success: true, data: result.data };
   }
-  return { success: false, error: result.error.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ") };
+  return { success: false, error: result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ") };
 }

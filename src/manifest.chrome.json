@@ -1,41 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Session Switcher Fusion-s",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Session management extension with theme customizer and keyboard shortcuts - fusion of fanesz/session-switcher + kuronekony4n/session-switcher2",
 
   "permissions": ["storage", "tabs", "cookies", "activeTab", "scripting", "alarms"],
   "optional_host_permissions": ["<all_urls>"],
-  "commands": {
-    "save-session": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+S",
-        "mac": "Command+Shift+S"
-      },
-      "description": "Save current session"
-    },
-    "new-session": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+N",
-        "mac": "Command+Shift+N"
-      },
-      "description": "Create new session (clear current)"
-    },
-    "next-session": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+Right",
-        "mac": "Command+Shift+Right"
-      },
-      "description": "Switch to next session"
-    },
-    "prev-session": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+Left",
-        "mac": "Command+Shift+Left"
-      },
-      "description": "Switch to previous session"
-    }
-  },
 
   "background": {
     "service_worker": "background/index.js"

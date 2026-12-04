@@ -41,8 +41,8 @@ export class CookieHandler {
 
       return allCookies;
     } catch (error) {
-      console.error("Error getting cookies for domain:", domain, error);
-      return [];
+      // Returning [] would save an empty session that logs the user out on switch.
+      throw new Error(`Failed to read cookies for ${domain}: ${error}`);
     }
   }
 

@@ -1,5 +1,6 @@
 export function validateSessionName(name: string): string {
-  const trimmed = name.trim();
+  // The import schema caps names at 100, so saving longer names breaks export→import.
+  const trimmed = name.trim().slice(0, 100);
   return trimmed || "Unnamed Session";
 }
 
