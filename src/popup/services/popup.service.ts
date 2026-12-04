@@ -1,12 +1,20 @@
 import { storedSessionDefaultValue } from "@popup/utils/defaultValue";
 import { MESSAGE_ACTIONS } from "@shared/constants/messages";
 import { STORAGE_KEYS } from "@shared/constants/storageKeys";
-import { ExtensionStorage, PopupState, SessionData, StoredSession, SessionTTL, EncryptionSettings } from "@shared/types";
+import {
+  ExtensionStorage,
+  PopupState,
+  SessionData,
+  StoredSession,
+  SessionTTL,
+  EncryptionSettings,
+} from "@shared/types";
 import { Debouncer } from "@shared/utils/debounce";
 import { getDomainFromUrl } from "@shared/utils/domain";
 import { ExtensionError, handleError } from "@shared/utils/errorHandling";
 import { generateId } from "@shared/utils/idGenerator";
 import { safeValidateImportData } from "@shared/utils/importValidation";
+import { DEFAULT_TTL_SETTINGS, shouldKeepSession } from "@shared/utils/sessionTtl";
 import { validateSessionName } from "@shared/utils/validation";
 import { ChromeApiService } from "./chromeApi.service";
 
@@ -21,6 +29,7 @@ export class PopupService {
     currentRenameSessionId: "",
     currentDeleteSessionId: "",
     ttlSettings: { defaultTTL: 7 * 24 * 60 * 60, enabled: false },
+    encryptionSettings: { enabled: false, keyDerivationIterations: 100000 },
   };
 
   async initialize(): Promise<PopupState> {
@@ -41,7 +50,7 @@ export class PopupService {
 
   async saveCurrentSession(name: string): Promise<SessionData> {
     return this.debouncer.debounceAsync(
-      `save-${this.state.currentDomain}`,
+      "save",
       async () => {
         try {
           const validatedName = validateSessionName(name);
@@ -69,6 +78,7 @@ export class PopupService {
             createdAt: Date.now(),
             lastUsed: Date.now(),
             order: maxOrder + 1,
+            ttl: this.state.ttlSettings.enabled ? this.state.ttlSettings.defaultTTL : undefined,
           };
 
           this.state.sessions.push(newSession);
@@ -86,7 +96,7 @@ export class PopupService {
 
   async switchToSession(sessionId: string): Promise<void> {
     return this.debouncer.debounceAsync(
-      `switch-${sessionId}`,
+      "switch",
       async () => {
         try {
           const session = this.state.sessions.find((s) => s.id === sessionId);
@@ -213,15 +223,11 @@ export class PopupService {
         STORAGE_KEYS.ENCRYPTION_SETTINGS,
       ]);
 
-      this.state.sessions = result[STORAGE_KEYS.SESSIONS] || [];
+      this.state.sessions = (result[STORAGE_KEYS.SESSIONS] || []) as SessionData[];
       this.state.activeSessions = result[STORAGE_KEYS.ACTIVE_SESSIONS] || {};
 
       // Load TTL settings
-      const defaultTTL: SessionTTL = {
-        defaultTTL: 7 * 24 * 60 * 60, // 7 days in seconds
-        enabled: false,
-      };
-      this.state.ttlSettings = result[STORAGE_KEYS.TTL_SETTINGS] || defaultTTL;
+      this.state.ttlSettings = result[STORAGE_KEYS.TTL_SETTINGS] || DEFAULT_TTL_SETTINGS;
 
       // Load encryption settings
       const defaultEncryption: EncryptionSettings = {
@@ -287,19 +293,12 @@ export class PopupService {
 
   async cleanupExpiredSessions(): Promise<void> {
     try {
-      const now = Date.now();
-      const currentTime = Math.floor(now / 1000);
+      const activeSessionIds = new Set(Object.values(this.state.activeSessions));
 
       // Filter out expired sessions
-      const activeSessionIds = new Set(this.state.activeSessions.values());
-      const validSessions = this.state.sessions.filter((session) => {
-        if (!this.state.ttlSettings.enabled || !session.ttl) {
-          return true; // Keep if TTL is disabled or not set
-        }
-
-        const expirationTime = session.createdAt + session.ttl * 1000;
-        return currentTime < expirationTime && activeSessionIds.has(session.id);
-      });
+      const validSessions = this.state.sessions.filter((session) =>
+        shouldKeepSession(session, activeSessionIds, this.state.ttlSettings)
+      );
 
       // Update state and save if changed
       if (validSessions.length !== this.state.sessions.length) {

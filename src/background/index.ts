@@ -14,6 +14,13 @@ chrome.runtime.onStartup.addListener(async () => {
   await cryptoService.initialize();
 });
 
+// Register at module scope so the listener exists whenever the service worker wakes.
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "ttlCleanup") {
+    void ttlCleanupService.cleanupExpiredSessions();
+  }
+});
+
 // Extension install/update
 chrome.runtime.onInstalled.addListener(async (details) => {
   console.log("Session Switcher extension installed/updated", details);

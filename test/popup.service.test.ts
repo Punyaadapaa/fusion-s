@@ -480,4 +480,54 @@ describe("PopupService", () => {
       );
     });
   });
+
+  describe("cleanupExpiredSessions", () => {
+    test("keeps unexpired and active sessions, drops only expired ones", async () => {
+      const now = Date.now();
+      const base = {
+        domain: "example.com",
+        lastUsed: now,
+        cookies: [],
+        localStorage: {},
+        sessionStorage: {},
+      };
+
+      mockChromeApi.getStorageData.mockResolvedValue({
+        sessions: [
+          { ...base, id: "fresh", name: "Fresh", createdAt: now - 30_000, order: 0, ttl: 60 },
+          { ...base, id: "expired", name: "Expired", createdAt: now - 120_000, order: 1, ttl: 60 },
+          { ...base, id: "active", name: "Active", createdAt: now - 120_000, order: 2, ttl: 60 },
+        ],
+        activeSessions: { "example.com": "active" },
+        ttlSettings: { defaultTTL: 60, enabled: true },
+      });
+
+      const service = new PopupService();
+      await service.initialize();
+      await service.cleanupExpiredSessions();
+
+      expect(service.getState().sessions.map((s) => s.id)).toEqual(["fresh", "active"]);
+    });
+  });
+
+  describe("saveCurrentSession TTL", () => {
+    test("stamps the configured default TTL when TTL is enabled", async () => {
+      mockChromeApi.getStorageData.mockResolvedValue({
+        sessions: [],
+        activeSessions: {},
+        ttlSettings: { defaultTTL: 120, enabled: true },
+      });
+      mockChromeApi.sendMessage.mockResolvedValue({
+        success: true,
+        data: { cookies: [], localStorage: {}, sessionStorage: {} },
+      });
+
+      const service = new PopupService();
+      await service.initialize();
+
+      const session = await service.saveCurrentSession("With TTL");
+
+      expect(session.ttl).toBe(120);
+    });
+  });
 });
