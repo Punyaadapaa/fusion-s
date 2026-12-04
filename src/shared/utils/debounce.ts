@@ -52,9 +52,16 @@ export function debounceAsync<T extends (...args: unknown[]) => Promise<unknown>
   };
 }
 
+interface PendingCall {
+  promise: Promise<unknown>;
+  resolve: (value: unknown) => void;
+  reject: (reason: unknown) => void;
+}
+
 export class Debouncer {
   private timeouts = new Map<string, ReturnType<typeof setTimeout>>();
-  private pendingPromises = new Map<string, Promise<unknown>>();
+  private latestFns = new Map<string, () => Promise<unknown>>();
+  private pending = new Map<string, PendingCall>();
 
   debounce(key: string, fn: () => void, delay: number): void {
     const existing = this.timeouts.get(key);
@@ -68,46 +75,67 @@ export class Debouncer {
     this.timeouts.set(key, timeoutId);
   }
 
-  async debounceAsync<T>(key: string, fn: () => Promise<T>, delay: number): Promise<T> {
+  debounceAsync<T>(key: string, fn: () => Promise<T>, delay: number): Promise<T> {
+    this.latestFns.set(key, fn);
+
     const existing = this.timeouts.get(key);
     if (existing) {
       clearTimeout(existing);
     }
 
-    // Return existing pending promise if available
-    const pending = this.pendingPromises.get(key);
-    if (pending) {
-      return pending as Promise<T>;
+    // Every caller shares one promise, resolved by the latest call that runs.
+    let entry = this.pending.get(key);
+    if (!entry) {
+      let resolve!: (value: unknown) => void;
+      let reject!: (reason: unknown) => void;
+      const promise = new Promise<unknown>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      entry = { promise, resolve, reject };
+      this.pending.set(key, entry);
     }
 
-    const promise = new Promise<T>((resolve, reject) => {
-      const timeoutId = setTimeout(async () => {
-        try {
-          const result = await fn();
-          resolve(result);
-        } catch (error) {
-          reject(error);
-        } finally {
-          this.timeouts.delete(key);
-          this.pendingPromises.delete(key);
-        }
-      }, delay);
-      this.timeouts.set(key, timeoutId);
-    });
+    this.timeouts.set(
+      key,
+      setTimeout(() => {
+        void this.run(key);
+      }, delay)
+    );
 
-    this.pendingPromises.set(key, promise);
-    return promise;
+    return entry.promise as Promise<T>;
+  }
+
+  private async run(key: string): Promise<void> {
+    const timeoutId = this.timeouts.get(key);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+    this.timeouts.delete(key);
+
+    const fn = this.latestFns.get(key);
+    const entry = this.pending.get(key);
+    this.latestFns.delete(key);
+    this.pending.delete(key);
+    if (!entry) {
+      return;
+    }
+
+    try {
+      entry.resolve(fn ? await fn() : undefined);
+    } catch (error) {
+      entry.reject(error);
+    }
   }
 
   /**
-   * Flush all pending debounced operations (for testing)
+   * Run all pending debounced operations immediately (for testing)
    */
   flush(): Promise<unknown>[] {
-    const promises = Array.from(this.pendingPromises.values());
+    const keys = Array.from(this.pending.keys());
     this.timeouts.forEach((timeoutId) => clearTimeout(timeoutId));
     this.timeouts.clear();
-    this.pendingPromises.clear();
-    return promises;
+    return keys.map((key) => this.run(key));
   }
 
   cancel(key: string): void {
@@ -116,12 +144,18 @@ export class Debouncer {
       clearTimeout(existing);
       this.timeouts.delete(key);
     }
-    this.pendingPromises.delete(key);
+    this.latestFns.delete(key);
+
+    const entry = this.pending.get(key);
+    this.pending.delete(key);
+    entry?.resolve(undefined);
   }
 
   cancelAll(): void {
     this.timeouts.forEach((timeoutId) => clearTimeout(timeoutId));
     this.timeouts.clear();
-    this.pendingPromises.clear();
+    this.latestFns.clear();
+    this.pending.forEach((entry) => entry.resolve(undefined));
+    this.pending.clear();
   }
 }
