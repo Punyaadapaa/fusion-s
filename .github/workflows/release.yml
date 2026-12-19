@@ -35,16 +35,16 @@ jobs:
       - name: Build and package Chrome
         run: |
           bun run build:chrome
-          cd dist
-          zip -r "../fusion-s-chrome-${GITHUB_REF_NAME}.zip" .
-          cd ..
+          cd dist/chrome
+          zip -r "../../fusion-s-chrome-${GITHUB_REF_NAME}.zip" .
+          cd ../..
 
       - name: Build and package Firefox
         run: |
           bun run build:firefox
-          cd dist
-          zip -r "../fusion-s-firefox-${GITHUB_REF_NAME}.zip" .
-          cd ..
+          cd dist/firefox
+          zip -r "../../fusion-s-firefox-${GITHUB_REF_NAME}.zip" .
+          cd ../..
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
