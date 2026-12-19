@@ -64,9 +64,9 @@ bun run dev:chrome   # or dev:firefox
 bun run build:chrome
 
 # 2. Load in browser
-# Chrome/Edge: chrome://extensions/ → Load unpacked → ./dist/
-# Brave: brave://extensions/ → Load unpacked → ./dist/
-# Firefox: about:debugging → Load Temporary Add-on → ./dist/manifest.json
+# Chrome/Edge: chrome://extensions/ → Load unpacked → ./dist/chrome/
+# Brave: brave://extensions/ → Load unpacked → ./dist/chrome/
+# Firefox: about:debugging → Load Temporary Add-on → ./dist/firefox/manifest.json
 ```
 
 ---
@@ -134,15 +134,16 @@ All security fixes implemented with **zero UX impact**:
 
 ```text
 dist/
-├── background/
-│   └── index.js          # Bundled service worker
-├── popup/
-│   ├── index.html
-│   ├── index.js          # Bundled popup controller
-│   └── style.css
-├── assets/
-│   └── icons/            # 16, 32, 48, 128px PNGs
-└── manifest.json         # Generated from manifest.chrome.json or manifest.firefox.json
+├── chrome/                   # Load this in Chrome, Brave, Edge
+│   ├── background/index.js   # Service worker
+│   ├── popup/                # index.html, index.js, style.css
+│   ├── assets/icons/         # 16, 32, 48, 128px PNGs
+│   └── manifest.json         # Chrome manifest
+└── firefox/                  # Load this in Firefox
+    ├── background/index.js   # Background script
+    ├── popup/
+    ├── assets/icons/
+    └── manifest.json         # Firefox manifest
 ```
 
 ---

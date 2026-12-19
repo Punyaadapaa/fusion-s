@@ -1,13 +1,6 @@
-import { $ } from "bun";
-import path from "path";
 import { readdir } from "fs/promises";
-
-const rootDir = path.resolve(import.meta.dir, "..");
-const popupSrc = path.join(rootDir, "src", "popup");
-const assetsDir = path.join(rootDir, "src", "assets");
-
-const distDir = path.join(rootDir, "dist");
-const popupDist = path.join(distDir, "popup");
+import path from "path";
+import { $ } from "bun";
 
 const target = Bun.argv[2];
 if (!["firefox", "chrome"].includes(target)) {
@@ -15,9 +8,21 @@ if (!["firefox", "chrome"].includes(target)) {
   process.exit(1);
 }
 
+const rootDir = path.resolve(import.meta.dir, "..");
+const popupSrc = path.join(rootDir, "src", "popup");
+const assetsDir = path.join(rootDir, "src", "assets");
+
+const distDir = path.join(rootDir, "dist", target);
+const popupDist = path.join(distDir, "popup");
+
+// Old builds wrote straight into dist/; clear those leftovers so nobody loads a stale manifest.
+for (const legacy of ["background", "popup", "assets", "manifest.json"]) {
+  await $`rm -rf ${path.join(rootDir, "dist", legacy)}`;
+}
+
 console.log(`Building Session Switcher Extension for ${target}...`);
 
-// Clean previous build
+// Clean previous build for this target only
 await $`rm -rf ${distDir}`;
 
 // Create directory structure
@@ -26,7 +31,7 @@ await $`mkdir -p ${popupDist}`;
 
 // Compile TypeScript
 console.log("Compiling TypeScript...");
-await $`bun ${path.join(rootDir, "esbuild.config.js")}`;
+await $`bun ${path.join(rootDir, "esbuild.config.js")} ${target}`;
 
 // Copy correct manifest file
 console.log("Copying manifest...");
@@ -53,5 +58,5 @@ try {
   console.log("⚠️ No icons directory found");
 }
 
-console.log("✅ Build complete! Extension files are in ./dist/");
-console.log("👉 To install: Load ./dist/ as unpacked extension in browser");
+console.log(`✅ Build complete! Extension files are in ./dist/${target}/`);
+console.log(`👉 To install: Load ./dist/${target}/ as unpacked extension in browser`);

@@ -13,9 +13,14 @@ export class ChromeApiService {
     return new Promise((resolve) => {
       chrome.runtime.sendMessage(message, (response: MessageResponse<T>) => {
         if (chrome.runtime.lastError) {
+          const error = chrome.runtime.lastError.message ?? "Unknown extension error";
           resolve({
             success: false,
-            error: chrome.runtime.lastError.message,
+            // This specific error means the background service worker never started,
+            // usually because the Firefox build (background.scripts) was loaded in Chrome.
+            error: error.includes("Receiving end does not exist")
+              ? "Background service is not running. Reload the extension and load the Chrome build (dist/chrome), not the Firefox build."
+              : error,
           });
         } else if (!response) {
           resolve({ success: false, error: "No response from background" });
