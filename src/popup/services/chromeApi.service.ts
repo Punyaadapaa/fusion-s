@@ -1,5 +1,13 @@
 import { MessageResponse, MessageType } from "@shared/types";
 
+// "Receiving end does not exist" means the background service worker never started,
+// usually because the Firefox build (background.scripts) was loaded in Chrome.
+export function describeSendMessageError(error: string): string {
+  return error.includes("Receiving end does not exist")
+    ? "Background service is not running. Reload the extension and load the Chrome build (dist/chrome), not the Firefox build."
+    : error;
+}
+
 export class ChromeApiService {
   async getCurrentTab(): Promise<chrome.tabs.Tab> {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -16,11 +24,7 @@ export class ChromeApiService {
           const error = chrome.runtime.lastError.message ?? "Unknown extension error";
           resolve({
             success: false,
-            // This specific error means the background service worker never started,
-            // usually because the Firefox build (background.scripts) was loaded in Chrome.
-            error: error.includes("Receiving end does not exist")
-              ? "Background service is not running. Reload the extension and load the Chrome build (dist/chrome), not the Firefox build."
-              : error,
+            error: describeSendMessageError(error),
           });
         } else if (!response) {
           resolve({ success: false, error: "No response from background" });
